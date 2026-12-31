@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#155eef">
+<meta name="description" content="AutoHelper — простой помощник для повторяющихся задач и текстовых шаблонов.">
+<link rel="manifest" href="./manifest.json">
+<title>AutoHelper — личный помощник</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:auto;padding:18px}.hero{background:#155eef;color:white;padding:22px;border-radius:18px;margin:8px 0 18px}.hero h1{margin:0 0 5px;font-size:28px}.hero p{margin:0;opacity:.9}.tabs{display:flex;gap:8px;margin-bottom:14px}.tab{flex:1;padding:11px 8px;border:0;border-radius:12px;background:#e4e9f4;color:#24324a;font-weight:650}.tab.active{background:#155eef;color:white}.panel,.item{background:white;border:1px solid #e3e8f2;border-radius:14px;padding:15px;margin-bottom:11px}.row{display:flex;gap:8px}.row>*{min-width:0}.row input{flex:1}input,textarea,select{width:100%;padding:12px;border:1px solid #ccd5e4;border-radius:10px;font:inherit;background:white;margin:5px 0 10px}textarea{min-height:90px;resize:vertical}button{cursor:pointer;font:inherit}.primary{background:#155eef;color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:650}.secondary{background:#edf2ff;color:#1746a2;border:0;border-radius:10px;padding:9px 12px}.danger{background:#fff0f0;color:#a21c1c;border:0;border-radius:10px;padding:9px 12px}.item{display:flex;align-items:flex-start;gap:10px}.item input[type=checkbox]{width:20px;height:20px;margin:3px 0}.item .body{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;color:#7a8495}.muted{color:#667085;font-size:13px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.empty{text-align:center;color:#667085;padding:25px}.hidden{display:none!important}.footer{text-align:center;color:#7b8494;font-size:12px;padding:18px}@media(max-width:480px){.wrap{padding:12px}.hero{padding:18px}.row{flex-direction:column}.tabs{gap:5px}.tab{font-size:13px;padding:10px 4px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><h1>⚡ AutoHelper</h1><p>Меньше повторяй — больше успевай. Данные хранятся на этом устройстве.</p></header>
+<nav class="tabs"><button class="tab active" data-tab="tasks">Задачи</button><button class="tab" data-tab="templates">Шаблоны</button><button class="tab" data-tab="settings">Данные</button></nav>
+<section id="tasks" class="view">
+<div class="panel"><h2>Новая задача</h2><form id="taskForm"><input id="taskTitle" maxlength="120" placeholder="Например: проверить почту" required><div class="row"><select id="repeat"><option value="none">Без повтора</option><option value="daily">Каждый день</option><option value="weekly">Каждую неделю</option></select><button class="primary" type="submit">Добавить</button></div></form></div>
+<div class="row" style="justify-content:space-between;align-items:center;margin:10px 2px"><strong>Мой список</strong><span id="taskCount" class="muted"></span></div><div id="taskList"></div>
+</section>
+<section id="templates" class="view hidden">
+<div class="panel"><h2>Новый шаблон</h2><form id="templateForm"><input id="templateTitle" maxlength="100" placeholder="Название шаблона" required><textarea id="templateText" maxlength="5000" placeholder="Текст, который часто приходится писать..." required></textarea><button class="primary" type="submit">Сохранить шаблон</button></form></div><div id="templateList"></div>
+</section>
+<section id="settings" class="view hidden">
+<div class="panel"><h2>Резервная копия</h2><p class="muted">Сохрани задачи и шаблоны в файл. Файл можно перенести на другое устройство.</p><button class="primary" id="exportBtn">Скачать копию</button><hr style="border:0;border-top:1px solid #e5e9f0;margin:18px 0"><label for="importFile">Восстановить из копии JSON</label><input id="importFile" type="file" accept=".json,application/json"><p class="muted">Все данные хранятся локально в браузере. Очистка данных браузера может удалить их — делай резервные копии.</p><button class="danger" id="clearBtn">Удалить все данные</button></div>
+</section><footer class="footer">AutoHelper · бесплатный проект с открытым кодом · MIT License</footer>
+</main>
+<script>
+const KEY='autohelper-v1';
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{tasks:[],templates:[]}}catch{return{tasks:[],templates:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))}));
+document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();const title=document.getElementById('taskTitle').value.trim();if(!title)return;data.tasks.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title,repeat:document.getElementById('repeat').value,done:false,created:new Date().toISOString()});e.target.reset();save()});
+document.getElementById('templateForm').addEventListener('submit',e=>{e.preventDefault();data.templates.unshift({id:String(Date.now()),title:document.getElementById('templateTitle').value.trim(),text:document.getElementById('templateText').value});e.target.reset();save()});
+function render(){
+const list=document.getElementById('taskList');list.innerHTML='';document.getElementById('taskCount').textContent=data.tasks.filter(t=>!t.done).length+' осталось';
+if(!data.tasks.length)list.innerHTML='<div class="empty">Пока задач нет. Добавь первую выше 👆</div>';
+data.tasks.forEach(t=>{const el=document.createElement('article');el.className='item';el.innerHTML='<input type="checkbox" '+(t.done?'checked':'')+' aria-label="Выполнено"><div class="body"><div class="'+(t.done?'done':'')+'">'+esc(t.title)+'</div><div class="muted">'+({none:'Без повтора',daily:'Каждый день',weekly:'Каждую неделю'}[t.repeat]||'')+'</div><div class="actions"><button class="secondary edit">Изменить</button><button class="danger delete">Удалить</button></div></div>';el.querySelector('input').addEventListener('change',ev=>{t.done=ev.target.checked;save()});el.querySelector('.delete').addEventListener('click',()=>{if(confirm('Удалить задачу?')){data.tasks=data.tasks.filter(x=>x.id!==t.id);save()}});el.querySelector('.edit').addEventListener('click',()=>{const v=prompt('Измени задачу',t.title);if(v&&v.trim()){t.title=v.trim();save()}});list.append(el)});
+const tl=document.getElementById('templateList');tl.innerHTML='';if(!data.templates.length)tl.innerHTML='<div class="empty">Шаблонов пока нет.</div>';
+data.templates.forEach(t=>{const el=document.createElement('article');el.className='item';el.innerHTML='<div class="body"><strong>'+esc(t.title)+'</strong><p style="white-space:pre-wrap">'+esc(t.text)+'</p><div class="actions"><button class="primary copy">Копировать текст</button><button class="secondary edit">Изменить</button><button class="danger delete">Удалить</button></div></div>';el.querySelector('.copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t.text);alert('Текст скопирован')}catch{prompt('Скопируй текст:',t.text)}});el.querySelector('.delete').addEventListener('click',()=>{if(confirm('Удалить шаблон?')){data.templates=data.templates.filter(x=>x.id!==t.id);save()}});el.querySelector('.edit').addEventListener('click',()=>{const title=prompt('Название',t.title);if(title===null)return;const txt=prompt('Текст',t.text);if(txt!==null){t.title=title.trim()||t.title;t.text=txt;save()}});tl.append(el)});
+}
+document.getElementById('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='autohelper-backup.json';a.click();URL.revokeObjectURL(a.href)});
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tasks)||!Array.isArray(d.templates))throw Error();if(confirm('Заменить текущие данные содержимым файла?')){data=d;save();alert('Копия восстановлена')}}catch{alert('Не удалось прочитать файл копии')}e.target.value=''});
+document.getElementById('clearBtn').addEventListener('click',()=>{if(confirm('Точно удалить все задачи и шаблоны? Сначала сохрани копию.')){data={tasks:[],templates:[]};save()}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>
