@@ -14,7 +14,7 @@ export default{async fetch(request,env){
   const messages=body.messages.map(m=>{if(!["user","assistant"].includes(m.role)||typeof m.content!=="string"||m.content.length>3000)throw new Error("Некорректное сообщение.");return{role:m.role,content:m.content};});
   if(messages[messages.length-1].role!=="user")return Response.json({error:"Последнее сообщение должно быть от пользователя."},{status:400,headers});
   const result=await env.AI.run(MODEL,{messages:[{role:"system",content:"Ты AI-помощник приложения AutoHelper. Отвечай по-русски, просто, дружелюбно и практично. Помогай планировать задачи, улучшать тексты и создавать шаблоны. Не утверждай, что изменил данные приложения: ты только консультируешь. Не проси и не повторяй пароли, API-ключи и другие секреты. Если не уверен в факте, честно скажи об этом."},...messages],max_tokens:600,temperature:0.6,chat_template_kwargs:{enable_thinking:false}});
-  const reply=result?.response||result?.output_text||result?.result?.response||"";
+  const reply=result?.response||result?.choices?.[0]?.message?.content||result?.output_text||result?.result?.response||"";
   if(!reply)throw new Error("Модель вернула пустой ответ.");
   return Response.json({reply},{headers});
  }catch(error){return Response.json({error:error.message||"Ошибка AI-сервера."},{status:500,headers});}
