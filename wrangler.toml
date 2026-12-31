@@ -1,0 +1,6 @@
+name = "autohelper-ai"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-12-30"
+
+[ai]
+binding = "AI"
