@@ -1,0 +1,11 @@
+{
+  "name": "AutoHelper — личный помощник",
+  "short_name": "AutoHelper",
+  "description": "Задачи и текстовые шаблоны для повседневных повторяющихся дел.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#155eef"
+}
